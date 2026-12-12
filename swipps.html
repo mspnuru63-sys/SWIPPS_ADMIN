@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f12">
+<title>SWIPPS | Commandes en direct</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#ff4757;--primary-glow:rgba(255,71,87,.35);--secondary:#ffa502;--ok:#2ed573;--info:#54a0ff;--bg:#0d0f12;--card:rgba(22,27,34,.85);--line:rgba(255,255,255,.08);--text:#f8fafc;--sub:#94a3b8}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button{font-family:inherit;cursor:pointer;border:none}
+:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
+
+header{position:sticky;top:0;z-index:20;background:rgba(13,15,18,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+.bar{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-family:'Space Grotesk',sans-serif;font-size:1.5rem;color:var(--primary);letter-spacing:-.5px}
+.logo small{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:.7rem;font-weight:500;color:var(--sub);letter-spacing:0}
+.tools{display:flex;align-items:center;gap:8px}
+.live{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:600;padding:7px 12px;border-radius:50px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sub)}
+.live.on .dot{background:var(--ok);box-shadow:0 0 0 0 rgba(46,213,115,.6);animation:pulse 1.8s infinite}
+.live.off .dot{background:var(--primary)}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(46,213,115,0)}100%{box-shadow:0 0 0 0 rgba(46,213,115,0)}}
+.icon{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);display:grid;place-items:center}
+.icon svg{width:18px;height:18px;fill:currentColor}
+.icon.active{background:var(--primary);border-color:var(--primary)}
+
+main{max-width:1100px;margin:auto;padding:16px 16px 40px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat span{display:block;font-size:.72rem;color:var(--sub);font-weight:500}
+.stat b{font-family:'Space Grotesk',sans-serif;font-size:1.25rem;display:block;margin-top:2px;white-space:nowrap}
+.stat:nth-child(3) b{color:var(--secondary)}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:9px 16px;border-radius:50px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--sub);font-weight:600;font-size:.85rem;display:flex;align-items:center;gap:8px}
+.tab em{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:50px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:.72rem}
+.tab.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 6px 20px var(--primary-glow)}
+.tab.active em{background:rgba(0,0,0,.25)}
+
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}.stat b{font-size:1.6rem}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+.order{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;border-left:4px solid var(--c,var(--primary))}
+.order.fresh{animation:flash 2.4s ease-out}
+@keyframes flash{0%,40%{box-shadow:0 0 0 2px var(--primary),0 0 28px var(--primary-glow)}100%{box-shadow:none}}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.num{font-family:'Space Grotesk',sans-serif;font-size:1.1rem}
+.when{font-size:.75rem;color:var(--sub)}
+.badge{font-size:.72rem;font-weight:700;padding:5px 11px;border-radius:50px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);white-space:nowrap}
+.cust{font-size:.88rem;display:grid;gap:2px}
+.cust b{font-size:.95rem}
+.cust span{color:var(--sub)}
+.items{list-style:none;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:10px 0;display:grid;gap:6px;font-size:.88rem}
+.items li{display:flex;justify-content:space-between;gap:10px}
+.items li span:last-child{color:var(--sub);white-space:nowrap}
+.total{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.total b{color:var(--secondary);font-family:'Space Grotesk',sans-serif;font-size:1.15rem}
+.acts{display:flex;gap:8px}
+.btn{flex:1;min-height:46px;padding:0 14px;border-radius:12px;font-weight:700;font-size:.9rem;color:#fff;background:var(--primary);box-shadow:0 6px 18px var(--primary-glow)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{flex:none;background:rgba(255,255,255,.06);box-shadow:none;border:1px solid var(--line);color:var(--text);display:grid;place-items:center;width:46px;padding:0;text-decoration:none}
+.btn.ghost svg{width:18px;height:18px;fill:currentColor}
+.btn.cancel{color:var(--primary)}
+
+.empty{grid-column:1/-1;text-align:center;color:var(--sub);padding:48px 16px;border:1px dashed var(--line);border-radius:20px}
+.empty b{display:block;color:var(--text);margin-bottom:4px}
+.notice{background:rgba(255,165,2,.1);border:1px solid rgba(255,165,2,.35);color:var(--secondary);border-radius:14px;padding:12px 14px;font-size:.85rem;margin-bottom:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:var(--primary);color:#fff;font-weight:700;padding:12px 20px;border-radius:50px;box-shadow:0 10px 30px var(--primary-glow);transition:transform .35s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+[hidden]{display:none!important}
+main{padding-bottom:96px}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(13,15,18,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+.nav button{flex:1;position:relative;background:none;color:var(--sub);font-size:.72rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px}
+.nav button svg{width:22px;height:22px;fill:currentColor}
+.nav button.active{color:var(--primary)}
+.nav i{position:absolute;top:0;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:50px;background:var(--primary);color:#fff;font-style:normal;font-size:.68rem;display:grid;place-items:center;padding:0 5px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.mhead h2{font-family:'Space Grotesk',sans-serif;font-size:1.3rem}
+.mhead p{font-size:.82rem;color:var(--sub)}
+.btn.add{flex:none}
+.dish{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;gap:12px;align-items:center}
+.dish.off{opacity:.55}
+.dish img{width:78px;height:78px;border-radius:14px;object-fit:cover;flex:none;background:#1b212a}
+.dish .inf{flex:1;min-width:0}
+.dish .inf b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dish .inf span{font-size:.75rem;color:var(--sub)}
+.dish .inf strong{display:block;color:var(--secondary);font-family:'Space Grotesk',sans-serif;margin-top:2px}
+.dish .side{display:flex;flex-direction:column;gap:6px}
+.dish .side button{width:40px;height:34px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);font-size:.9rem}
+.dish .side button.on{color:var(--ok)}
+.dish .side button.del{color:var(--primary)}
+.sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;max-height:94vh;overflow:auto;background:#12161c;border:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}
+@media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:24px}}
+.sheet h3{font-family:'Space Grotesk',sans-serif;font-size:1.2rem}
+.sheet label{display:grid;gap:5px;font-size:.78rem;color:var(--sub);font-weight:600}
+.sheet input:not([type=checkbox]),.sheet select,.sheet textarea{width:100%;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:.92rem}
+.sheet select option{background:#12161c}
+.sheet .invalid{border-color:var(--primary)!important}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex!important;align-items:center;gap:10px;color:var(--text)!important;font-size:.88rem!important}
+.chk input{width:20px;height:20px;accent-color:var(--primary)}
+.pic{height:170px;border-radius:16px;border:2px dashed var(--line);display:grid!important;place-items:center;overflow:hidden;cursor:pointer;position:relative;text-align:center}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.btn.txt{width:auto;flex:1;font-size:.9rem}
+.macts{display:flex;gap:8px;flex-wrap:wrap}
+.macts .btn{flex:none;padding:0 16px}
+.catbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:14px;display:grid;gap:10px}
+.catbox h3{font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:50px;overflow:hidden}
+.chip button{background:none;color:var(--text);font-size:.82rem;font-weight:600;padding:8px 12px;min-height:36px}
+.chip button+button{color:var(--primary);padding:8px 12px 8px 4px}
+.catadd{display:flex;gap:8px}
+.catadd input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:.9rem}
+.catadd .btn{min-height:46px}
+.seg{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}
+.seg button{flex:none;padding:9px 16px;border-radius:50px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--sub);font-weight:600;font-size:.85rem}
+.seg button.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 6px 20px var(--primary-glow)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi span{display:block;font-size:.72rem;color:var(--sub);font-weight:500}
+.kpi b{display:block;font-family:'Space Grotesk',sans-serif;font-size:1.3rem;margin:2px 0;white-space:nowrap}
+.kpi small{font-size:.72rem;font-weight:600;color:var(--sub)}
+.kpi small.up{color:var(--ok)}.kpi small.down{color:var(--primary)}
+.charts{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
+@media(min-width:900px){.charts{grid-template-columns:1fr 1fr}.charts .wide{grid-column:1/-1}}
+.cc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.cc h3{font-size:.9rem;margin-bottom:10px}
+.cv{position:relative;height:230px}
+.trow{display:grid;grid-template-columns:1fr auto auto;gap:14px;padding:10px 0;border-top:1px solid var(--line);font-size:.85rem;align-items:center}
+.trow:first-child{border-top:none}
+.trow span:nth-child(2){color:var(--sub)}
+.trow.z{opacity:.4}
+.trow b{font-family:'Space Grotesk',sans-serif;color:var(--secondary);min-width:84px;text-align:right}
+#purgeBar .btn{width:100%;margin-bottom:12px;color:var(--primary)}
+.catbox label{display:grid;gap:5px;font-size:.78rem;color:var(--sub);font-weight:600}
+.catbox input:not([type=checkbox]),.catbox textarea{width:100%;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:.9rem}
+.catbox .chk{display:flex}
+.rstate{font-size:.8rem;font-weight:700;padding:8px 12px;border-radius:10px}
+.rstate.open{background:rgba(46,213,115,.12);color:var(--ok)}
+.rstate.closed{background:rgba(255,71,87,.12);color:var(--primary)}
+
+/* ===== Correctifs affichage mobile ===== */
+html,body{max-width:100%;overflow-x:hidden}
+/* Le message (toast) caché ne doit plus dépasser au-dessus de la barre du bas */
+.toast{opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,40px);transition:transform .3s,opacity .3s,visibility 0s .3s;width:max-content;max-width:calc(100vw - 32px);font-size:.85rem;padding:10px 18px;bottom:calc(76px + env(safe-area-inset-bottom))}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:transform .3s,opacity .3s,visibility 0s}
+header,main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.stat,.kpi{min-width:0}
+.stat b,.kpi b{overflow:hidden;text-overflow:ellipsis}
+.order,.cust span,.cust b{min-width:0;overflow-wrap:anywhere}
+.items li span:first-child{min-width:0;overflow-wrap:anywhere}
+.chk input{flex:none}
+.sheet{max-height:92vh;max-height:92dvh}
+
+@media(max-width:520px){
+  header{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px;padding-left:12px;padding-right:12px}
+  .logo{font-size:1.2rem}
+  .logo small{font-size:.64rem}
+  .tools{gap:6px}
+  .live{font-size:.7rem;padding:6px 10px;gap:6px}
+  .dot{width:7px;height:7px}
+  .icon{width:34px;height:34px}
+  .icon svg{width:16px;height:16px}
+  main{padding:12px 12px 24px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .stats{gap:8px;margin-bottom:12px}
+  .stat{padding:9px 10px;border-radius:14px}
+  .stat span{font-size:.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat b{font-size:1rem}
+  .notice{font-size:.78rem;padding:10px 12px;margin-bottom:12px;border-radius:12px}
+  .tabs{gap:6px;margin-bottom:12px;margin-left:-12px;margin-right:-12px;padding:0 12px 6px}
+  .tab{padding:7px 12px;font-size:.78rem;gap:6px}
+  .tab em{min-width:18px;height:18px;font-size:.68rem}
+  .grid{gap:10px}
+  .order{padding:12px 12px 12px 14px;gap:10px;border-radius:16px}
+  .num{font-size:1rem}
+  .when{font-size:.7rem}
+  .badge{font-size:.68rem;padding:4px 9px}
+  .cust{font-size:.82rem}
+  .cust b{font-size:.9rem}
+  .items{font-size:.82rem;padding:8px 0;gap:5px}
+  .total b{font-size:1.05rem}
+  .btn{min-height:42px;font-size:.84rem;padding:0 12px;border-radius:11px}
+  .btn.ghost{width:42px}
+  .empty{padding:32px 14px;font-size:.85rem}
+  .nav{padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
+  .nav button{font-size:.66rem;gap:2px;padding:5px 0}
+  .nav button svg{width:20px;height:20px}
+  .nav i{min-width:16px;height:16px;font-size:.62rem;left:calc(50% + 6px)}
+  .mhead{margin-bottom:12px;gap:10px}
+  .mhead h2{font-size:1.1rem}
+  .mhead p{font-size:.76rem}
+  .macts{width:100%}
+  .macts .btn{flex:1;padding:0 10px}
+  .catbox{padding:12px;border-radius:16px;gap:9px;margin-bottom:12px}
+  .catbox h3{font-size:.88rem}
+  .catbox label{font-size:.74rem}
+  .chk{font-size:.82rem!important;gap:9px!important}
+  .chip button{font-size:.78rem;padding:7px 10px;min-height:34px}
+  .dish{padding:10px;gap:10px;border-radius:16px}
+  .dish img{width:60px;height:60px;border-radius:12px}
+  .dish .inf b{font-size:.88rem}
+  .dish .inf span{font-size:.7rem}
+  .dish .side button{width:36px;height:32px}
+  .seg{gap:6px;margin-bottom:10px}
+  .seg button{padding:7px 13px;font-size:.78rem}
+  .kpis{gap:8px;margin-bottom:12px}
+  .kpi{padding:10px 12px;border-radius:14px}
+  .kpi b{font-size:1.1rem}
+  .charts{gap:10px}
+  .cc{padding:12px;border-radius:16px}
+  .cv{height:200px}
+  .trow{gap:8px;font-size:.8rem}
+  .trow b{min-width:70px}
+  .sheet{padding:16px 14px calc(14px + env(safe-area-inset-bottom));gap:10px;border-radius:20px 20px 0 0}
+  .pic{height:140px}
+  /* 16 px minimum : évite le zoom automatique de iPhone quand on touche un champ */
+  .sheet input:not([type=checkbox]),.sheet select,.sheet textarea,.catbox input:not([type=checkbox]),.catbox textarea,.catadd input{font-size:16px;padding:11px 12px}
+}
+@media(max-width:360px){
+  .stat b{font-size:.92rem}
+  .row2{grid-template-columns:1fr}
+  .logo small{display:none}
+}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo">SWIPPS<small>Commandes en direct</small></div>
+  <div class="tools">
+    <div class="live" id="live"><i class="dot"></i><span id="liveTxt">Connexion…</span></div>
+    <button class="icon" id="soundBtn" aria-label="Activer le son des nouvelles commandes" title="Son des nouvelles commandes">
+      <svg viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 0 0-5-5.9V4a1 1 0 0 0-2 0v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+    </button>
+  </div>
+</div></header>
+
+<main>
+ <div id="viewOrders">
+  <div class="stats">
+    <div class="stat"><span>Aujourd'hui</span><b id="stDay">0</b></div>
+    <div class="stat"><span>À traiter</span><b id="stNew">0</b></div>
+    <div class="stat"><span>Chiffre du jour</span><b id="stCA">0 F</b></div>
+  </div>
+  <div id="notice"></div>
+  <nav class="tabs" id="tabs" aria-label="Filtrer par statut"></nav>
+  <div id="purgeBar"></div>
+  <section class="grid" id="list" aria-live="polite"></section>
+ </div>
+
+ <div id="viewStats" hidden>
+  <div class="mhead"><div><h2>Ventes</h2><p>Statistiques basées sur les commandes livrées.</p></div><button class="btn ghost txt" id="csvBtn" style="flex:none;padding:0 16px">Exporter CSV</button></div>
+  <div class="seg" id="sMode"><button data-m="day" class="active">Par jour</button><button data-m="month">Par mois</button></div>
+  <div class="seg" id="sSpan"></div>
+  <div class="kpis" id="kpis"></div>
+  <div id="statEmpty" class="empty" hidden><b>Aucune vente livrée sur cette période</b>Les commandes marquées « livrée » apparaissent ici.</div>
+  <div class="charts" id="chartsWrap">
+    <div class="cc wide"><h3>Chiffre d'affaires et commandes</h3><div class="cv"><canvas id="cvTrend"></canvas></div></div>
+    <div class="cc"><h3>Plats les plus vendus</h3><div class="cv"><canvas id="cvTop"></canvas></div></div>
+    <div class="cc"><h3>Ventes par catégorie</h3><div class="cv"><canvas id="cvCat"></canvas></div></div>
+    <div class="cc wide"><h3>Heures de pointe</h3><div class="cv"><canvas id="cvHours"></canvas></div></div>
+  </div>
+  <div class="cc"><h3 id="tblTitle">Détail</h3><div id="tbl"></div></div>
+ </div>
+
+ <div id="viewMenu" hidden>
+  <div class="mhead">
+    <div><h2>Menu du site</h2><p>Les plats, images et prix affichés sur le site viennent d'ici.</p></div>
+    <div class="macts"><button class="btn ghost txt" id="seedCg">Plats congolais</button><button class="btn add" id="addDish">+ Ajouter un plat</button></div>
+  </div>
+  <div class="catbox" id="regBox">
+    <h3>Message et horaires de commande</h3>
+    <div class="rstate" id="rState"></div>
+    <label class="chk"><input type="checkbox" id="rAfficher" checked> Afficher un message à l'ouverture du site</label>
+    <label>Titre du message<input id="rTitre" maxlength="60" placeholder="Commandes avant 13h"></label>
+    <label>Texte du message<textarea id="rTexte" rows="4" maxlength="400"></textarea></label>
+    <label class="chk"><input type="checkbox" id="rOuvert" checked> Commandes ouvertes (décochez pour fermer tout de suite)</label>
+    <label class="chk"><input type="checkbox" id="rAuto" checked> Fermer automatiquement après l'heure limite</label>
+    <label>Heure limite (heure de Brazzaville)<input type="time" id="rHeure" value="13:00"></label>
+    <label>Message affiché quand les commandes ne sont plus disponibles<textarea id="rFerme" rows="3" maxlength="400"></textarea></label>
+    <div style="display:flex"><button class="btn" id="rSave">Enregistrer le message</button></div>
+  </div>
+  <div class="catbox">
+    <h3>Catégories</h3>
+    <div class="chips" id="catChips"></div>
+    <div class="catadd"><input id="catNew" maxlength="30" placeholder="Nouvelle catégorie (ex. Sandwichs)"><button class="btn" id="catAdd" style="flex:none">Ajouter</button></div>
+  </div>
+  <div id="menuNotice"></div>
+  <section class="grid" id="menuList"></section>
+ </div>
+</main>
+
+<nav class="nav" aria-label="Navigation">
+  <button class="active" data-v="orders"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>Commandes<i id="navBadge" hidden>0</i></button>
+  <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zM16.2 12H19v7h-2.8v-7z"/></svg>Ventes</button>
+  <button data-v="menu"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.3.4.5.4h4c.3 0 .5-.2.5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Paramètres</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle">Nouveau plat</h3>
+    <label class="pic" for="pFile"><img id="pPrev" alt="" hidden><span id="pHint">Touchez pour choisir une image</span></label>
+    <input type="file" id="pFile" accept="image/*" hidden>
+    <label>Nom du plat<input id="pNom" maxlength="60" placeholder="Burger Swipps Signature"></label>
+    <label>Description<textarea id="pDesc" rows="2" maxlength="160" placeholder="Double steak, cheddar fondu…"></textarea></label>
+    <div class="row2">
+      <label>Prix (FCFA)<input id="pPrix" type="number" inputmode="numeric" min="0" step="100" placeholder="4500"></label>
+      <label>Catégorie<select id="pCat"><option value="burger">Burgers</option><option value="pizza">Pizzas</option><option value="boisson">Boissons &amp; Desserts</option></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="pActif" checked> Disponible sur le site</label>
+    <div class="acts"><button class="btn ghost txt" id="pCancel">Annuler</button><button class="btn" id="pSave">Enregistrer</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ==========================================================================
+   CONFIGURATION FIREBASE  →  METTEZ LA MÊME QUE DANS LE SITE (index.html)
+   ========================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDeEUCBIOj__0Z6hRGmMgT9P5Rb81KDlg8",
+  authDomain: "nuruxdata-1.firebaseapp.com",
+  projectId: "nuruxdata-1",
+  storageBucket: "nuruxdata-1.firebasestorage.app",
+  messagingSenderId: "74795399735",
+  appId: "1:74795399735:web:6b31295dc60b5d63845db2",
+  measurementId: "G-D5Z1CPTSHN"
+};
+const ORDERS_COLLECTION = "commandes";
+
+/* Statuts : clé → libellé, couleur, action pour passer à l'étape suivante */
+const STATUS = {
+  nouvelle:      { label:"Nouvelles",      one:"Nouvelle",       color:"#ff4757", next:"en_preparation", cta:"Accepter et préparer" },
+  en_preparation:{ label:"En préparation", one:"En préparation", color:"#ffa502", next:"en_livraison",   cta:"Envoyer en livraison" },
+  en_livraison:  { label:"En livraison",   one:"En livraison",   color:"#54a0ff", next:"livree",         cta:"Marquer livrée" },
+  livree:        { label:"Livrées",        one:"Livrée",         color:"#2ed573" },
+  annulee:       { label:"Annulées",       one:"Annulée",        color:"#94a3b8" }
+};
+const $ = id => document.getElementById(id);
+const fmt = n => (n||0).toLocaleString('fr-FR') + ' F';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let orders = [], filter = 'nouvelle', first = true, soundOn = false, audio = null, fresh = new Set(), db = null;
+
+/* ---------- Son + notification ---------- */
+function beep(){
+  if(!soundOn || !audio) return;
+  [0, .18, .36].forEach((t,i)=>{
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = i===2 ? 1046 : 784; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(.0001, audio.currentTime+t);
+    g.gain.exponentialRampToValueAtTime(.3, audio.currentTime+t+.02);
+    g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime+t+.16);
+    o.start(audio.currentTime+t); o.stop(audio.currentTime+t+.17);
+  });
+}
+$('soundBtn').onclick = () => {
+  soundOn = !soundOn;
+  if(soundOn){ audio = audio || new (window.AudioContext||window.webkitAudioContext)(); audio.resume(); beep(); }
+  $('soundBtn').classList.toggle('active', soundOn);
+  toast(soundOn ? 'Son activé' : 'Son coupé');
+};
+let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2800); }
+function setLive(ok, txt){ const l=$('live'); l.className='live '+(ok?'on':'off'); $('liveTxt').textContent=txt; }
+
+/* ---------- Affichage ---------- */
+function ago(iso){
+  const s = Math.max(0, (Date.now()-new Date(iso))/1000);
+  if(s<60) return "À l'instant";
+  if(s<3600) return 'Il y a ' + Math.floor(s/60) + ' min';
+  const d = new Date(iso); const same = d.toDateString()===new Date().toDateString();
+  return (same ? "Aujourd'hui" : d.toLocaleDateString('fr-FR')) + ' à ' + d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+}
+function render(){
+  const today = orders.filter(o => new Date(o.creeLeLocal).toDateString()===new Date().toDateString());
+  $('stDay').textContent = today.length;
+  $('stNew').textContent = orders.filter(o=>o.statut==='nouvelle').length;
+  $('stCA').textContent = fmt(today.filter(o=>o.statut!=='annulee').reduce((s,o)=>s+(o.total||0),0));
+
+  $('tabs').innerHTML = Object.entries(STATUS).map(([k,v]) =>
+    `<button class="tab ${k===filter?'active':''}" data-k="${k}">${v.label}<em>${orders.filter(o=>o.statut===k).length}</em></button>`).join('');
+
+  const list = orders.filter(o => o.statut===filter);
+  $('list').innerHTML = list.length ? list.map(card).join('') :
+    `<div class="empty"><b>Aucune commande ${STATUS[filter].label.toLowerCase()}</b>Les nouvelles commandes du site apparaissent ici automatiquement.</div>`;
+  renderPurge(list);
+  if(curView==='stats') renderStats();
+}
+const PHONE = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z"/></svg>';
+function card(o){
+  const st = STATUS[o.statut] || STATUS.nouvelle, c = o.client || {};
+  const tel = esc(String(c.telephone||'').replace(/[^\d+]/g,''));
+  const items = (o.articles||[]).map(a => `<li><span>${esc(a.quantite)} × ${esc(a.titre)}</span><span>${fmt((a.prix||0)*(a.quantite||1))}</span></li>`).join('');
+  const next = st.next ? `<button class="btn" data-id="${o.id}" data-to="${st.next}">${st.cta}</button>` : '<div style="flex:1"></div>';
+  const cancel = (o.statut==='nouvelle'||o.statut==='en_preparation') ? `<button class="btn ghost cancel" data-id="${o.id}" data-to="annulee" aria-label="Annuler la commande" title="Annuler">✕</button>` : ((o.statut==='livree'||o.statut==='annulee') ? `<button class="btn ghost cancel" data-del="${o.id}" aria-label="Supprimer la commande" title="Supprimer">🗑</button>` : '');
+  return `<article class="order ${fresh.has(o.id)?'fresh':''}" style="--c:${st.color}">
+    <div class="top"><div><div class="num">${esc(o.numero||o.id.slice(0,6))}</div><div class="when">${ago(o.creeLeLocal)}</div></div><span class="badge">${st.one}</span></div>
+    <div class="cust"><b>${esc(c.nom)}</b><span>${esc(c.adresse)}</span><span>${esc(c.telephone)}</span></div>
+    <ul class="items">${items}</ul>
+    <div class="total"><span>Total</span><b>${fmt(o.total)}</b></div>
+    <div class="acts">${next}${cancel}<a class="btn ghost" href="tel:${tel}" aria-label="Appeler le client">${PHONE}</a></div>
+  </article>`;
+}
+
+/* ---------- Actions ---------- */
+$('tabs').onclick = e => { const b=e.target.closest('.tab'); if(b){ filter=b.dataset.k; render(); } };
+$('list').onclick = async e => {
+  const b = e.target.closest('[data-id][data-to]'); if(!b) return;
+  if(b.dataset.to==='annulee' && !confirm('Annuler cette commande ?')) return;
+  b.disabled = true;
+  try{
+    await db.collection(ORDERS_COLLECTION).doc(b.dataset.id).update({
+      statut: b.dataset.to, ['maj_'+b.dataset.to]: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    toast('Commande : ' + STATUS[b.dataset.to].one.toLowerCase());
+  }catch(err){ console.error(err); b.disabled=false; toast("Mise à jour impossible : vérifiez les règles Firestore"); }
+};
+
+
+/* ---------- Suppression de l'historique ---------- */
+async function delOrders(ids){
+  for(let i=0;i<ids.length;i+=400){
+    const batch = db.batch();
+    ids.slice(i,i+400).forEach(id => batch.delete(db.collection(ORDERS_COLLECTION).doc(id)));
+    await batch.commit();
+  }
+}
+function renderPurge(list){
+  const fin = filter==='livree' || filter==='annulee';
+  $('purgeBar').innerHTML = (fin && list.length) ? `<button class="btn ghost txt" id="purgeBtn">🗑 Vider les commandes ${STATUS[filter].label.toLowerCase()} (${list.length})</button>` : '';
+}
+$('purgeBar').onclick = async e => {
+  if(!e.target.closest('#purgeBtn') || needDb()) return;
+  const ids = orders.filter(o => o.statut===filter).map(o => o.id);
+  if(!confirm('Supprimer définitivement '+ids.length+' commande(s) '+STATUS[filter].label.toLowerCase()+' ?\nElles disparaîtront aussi des statistiques de ventes. Pensez à exporter le CSV avant.')) return;
+  try{ await delOrders(ids); toast('Historique supprimé'); }catch(err){ console.error(err); toast('Suppression impossible : vérifiez les règles Firestore'); }
+};
+$('list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-del]'); if(!b || needDb()) return;
+  if(!confirm('Supprimer cette commande ? Elle disparaîtra aussi des statistiques.')) return;
+  try{ await delOrders([b.dataset.del]); toast('Commande supprimée'); }catch(err){ console.error(err); toast('Suppression impossible : vérifiez les règles Firestore'); }
+});
+
+/* ---------- Ventes : historique par jour / par mois ---------- */
+let curView = 'orders', sMode = 'day', sSpan = 7, charts = {};
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const mkey = d => d.getFullYear()+'-'+pad(d.getMonth()+1);
+const keyOf = o => { const d = new Date(o.creeLeLocal); return sMode==='day' ? dkey(d) : mkey(d); };
+function buckets(n){
+  const out = [], now = new Date();
+  for(let i=n-1;i>=0;i--){
+    const d = sMode==='day' ? new Date(now.getFullYear(),now.getMonth(),now.getDate()-i) : new Date(now.getFullYear(),now.getMonth()-i,1);
+    out.push(sMode==='day'
+      ? { key:dkey(d), label:d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}), long:d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}) }
+      : { key:mkey(d), label:d.toLocaleDateString('fr-FR',{month:'short',year:'2-digit'}), long:d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}) });
+  }
+  return out;
+}
+const SPANS = { day:[[7,'7 jours'],[14,'14 jours'],[30,'30 jours']], month:[[3,'3 mois'],[6,'6 mois'],[12,'12 mois']] };
+const PAL = ['#ff4757','#ffa502','#54a0ff','#2ed573','#a55eea','#94a3b8'];
+function mkChart(id, cfg){ if(charts[id]) charts[id].destroy(); charts[id] = new Chart($(id), cfg); }
+$('sMode').onclick = e => { const b=e.target.closest('button'); if(!b) return; sMode=b.dataset.m; sSpan = sMode==='day' ? 7 : 6; renderStats(); };
+$('sSpan').onclick = e => { const b=e.target.closest('button'); if(!b) return; sSpan=+b.dataset.n; renderStats(); };
+
+function renderStats(){
+  document.querySelectorAll('#sMode button').forEach(b => b.classList.toggle('active', b.dataset.m===sMode));
+  $('sSpan').innerHTML = SPANS[sMode].map(([n,l]) => `<button data-n="${n}" class="${n===sSpan?'active':''}">${l}</button>`).join('');
+  const all = buckets(sSpan*2), prev = all.slice(0,sSpan), cur = all.slice(sSpan);
+  const curK = new Set(cur.map(b=>b.key)), prevK = new Set(prev.map(b=>b.key));
+  const done = orders.filter(o => o.statut==='livree' && o.creeLeLocal);
+  const inCur = done.filter(o => curK.has(keyOf(o))), inPrev = done.filter(o => prevK.has(keyOf(o)));
+  const canc = orders.filter(o => o.statut==='annulee' && o.creeLeLocal && curK.has(keyOf(o))).length;
+  const sum = a => a.reduce((s,o) => s+(o.total||0), 0);
+  const ca = sum(inCur), caP = sum(inPrev), nb = inCur.length;
+  const delta = caP ? Math.round((ca-caP)/caP*100) : null;
+  const dTxt = delta===null ? 'Pas de période précédente' : (delta>=0?'▲ +':'▼ ')+delta+' % vs période précédente';
+  $('kpis').innerHTML = `
+    <div class="kpi"><span>Chiffre d'affaires</span><b>${fmt(ca)}</b><small class="${delta===null?'':delta>=0?'up':'down'}">${dTxt}</small></div>
+    <div class="kpi"><span>Commandes livrées</span><b>${nb}</b><small>${sMode==='day'?'sur '+sSpan+' jours':'sur '+sSpan+' mois'}</small></div>
+    <div class="kpi"><span>Panier moyen</span><b>${fmt(nb ? Math.round(ca/nb) : 0)}</b><small>par commande</small></div>
+    <div class="kpi"><span>Annulations</span><b>${canc}</b><small>${canc+nb ? Math.round(canc/(canc+nb)*100) : 0} % des commandes</small></div>`;
+
+  const agg = Object.fromEntries(cur.map(b => [b.key,{ ca:0, nb:0 }]));
+  inCur.forEach(o => { const a = agg[keyOf(o)]; a.ca += o.total||0; a.nb++; });
+  $('tblTitle').textContent = sMode==='day' ? 'Détail par jour' : 'Détail par mois';
+  $('tbl').innerHTML = cur.slice().reverse().map(b => { const a = agg[b.key];
+    return `<div class="trow ${a.nb?'':'z'}"><span>${b.long}</span><span>${a.nb} cmd</span><b>${a.nb?fmt(a.ca):'—'}</b></div>`; }).join('');
+
+  $('statEmpty').hidden = nb>0; $('chartsWrap').hidden = nb===0;
+  if(!nb) return;
+  if(typeof Chart==='undefined'){ $('statEmpty').hidden=false; $('statEmpty').innerHTML='<b>Graphiques indisponibles</b>Connexion internet requise pour charger la bibliothèque de graphiques.'; $('chartsWrap').hidden=true; return; }
+  Chart.defaults.color = '#94a3b8'; Chart.defaults.font.family = "'Plus Jakarta Sans',sans-serif";
+  const grid = 'rgba(255,255,255,.06)', base = { responsive:true, maintainAspectRatio:false };
+  const k = v => v>=1000 ? (v/1000)+'k' : v;
+
+  mkChart('cvTrend', { data:{ labels:cur.map(b=>b.label), datasets:[
+    { type:'bar', label:'CA (FCFA)', data:cur.map(b=>agg[b.key].ca), backgroundColor:'#ff4757', borderRadius:6, yAxisID:'y' },
+    { type:'line', label:'Commandes', data:cur.map(b=>agg[b.key].nb), borderColor:'#ffa502', backgroundColor:'#ffa502', tension:.35, pointRadius:3, yAxisID:'y1' } ] },
+    options:{ ...base, interaction:{ mode:'index', intersect:false }, scales:{
+      x:{ grid:{ display:false } }, y:{ beginAtZero:true, grid:{ color:grid }, ticks:{ callback:k } },
+      y1:{ position:'right', beginAtZero:true, grid:{ drawOnChartArea:false }, ticks:{ precision:0 } } },
+      plugins:{ legend:{ labels:{ boxWidth:10 } }, tooltip:{ callbacks:{ label:c => c.dataset.yAxisID==='y' ? ' '+fmt(c.parsed.y) : ' '+c.parsed.y+' commande(s)' } } } } });
+
+  const top = {}, catv = {}, hours = Array(24).fill(0);
+  inCur.forEach(o => { hours[new Date(o.creeLeLocal).getHours()]++;
+    (o.articles||[]).forEach(a => { const q = a.quantite||1, v = (a.prix||0)*q; top[a.titre] = (top[a.titre]||0)+q;
+      const pl = plats.find(p => p.nom===a.titre), c = pl ? catName(pl.categorie) : 'Autres'; catv[c] = (catv[c]||0)+v; }); });
+  const tt = Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  mkChart('cvTop', { type:'bar', data:{ labels:tt.map(x=>x[0]), datasets:[{ label:'Quantité vendue', data:tt.map(x=>x[1]), backgroundColor:'#ffa502', borderRadius:6 }] },
+    options:{ ...base, indexAxis:'y', scales:{ x:{ beginAtZero:true, grid:{ color:grid }, ticks:{ precision:0 } }, y:{ grid:{ display:false } } }, plugins:{ legend:{ display:false } } } });
+  const cc = Object.entries(catv).sort((a,b)=>b[1]-a[1]);
+  mkChart('cvCat', { type:'doughnut', data:{ labels:cc.map(x=>x[0]), datasets:[{ data:cc.map(x=>x[1]), backgroundColor:PAL, borderColor:'#0d0f12', borderWidth:3 }] },
+    options:{ ...base, cutout:'62%', plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10 } }, tooltip:{ callbacks:{ label:c => ' '+c.label+' : '+fmt(c.parsed) } } } } });
+  mkChart('cvHours', { type:'bar', data:{ labels:hours.map((_,h)=>h+'h'), datasets:[{ label:'Commandes', data:hours, backgroundColor:'#54a0ff', borderRadius:4 }] },
+    options:{ ...base, scales:{ x:{ grid:{ display:false } }, y:{ beginAtZero:true, grid:{ color:grid }, ticks:{ precision:0 } } }, plugins:{ legend:{ display:false } } } });
+}
+
+/* Export CSV de tout l'historique chargé (à faire avant de supprimer) */
+$('csvBtn').onclick = () => {
+  if(!orders.length) return toast('Aucune commande à exporter');
+  const q = v => '"'+String(v ?? '').replace(/"/g,'""')+'"';
+  const rows = [['Numéro','Date','Heure','Client','Téléphone','Adresse','Articles','Total (FCFA)','Statut']].concat(orders.map(o => {
+    const d = new Date(o.creeLeLocal), c = o.client||{};
+    return [o.numero, d.toLocaleDateString('fr-FR'), d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}), c.nom, c.telephone, c.adresse,
+      (o.articles||[]).map(a => a.quantite+' x '+a.titre).join(' + '), o.total, (STATUS[o.statut]||{}).one||o.statut]; }));
+  const blob = new Blob(['\ufeff'+rows.map(r => r.map(q).join(';')).join('\r\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'commandes-'+dkey(new Date())+'.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+};
+
+/* ---------- Paramètres : menu du site (collection « plats ») ---------- */
+const PLATS_COLLECTION = "plats";
+const SEED = [
+  {nom:"Burger Swipps Signature",description:"Double steak pur bœuf, cheddar fondu, sauce spéciale maison et frites croustillantes.",prix:4500,categorie:"burger",image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80"},
+  {nom:"Pizza 4 Fromages",description:"Base crème fraîche, Mozzarella, Gorgonzola, Parmigiano et Chèvre miel.",prix:6500,categorie:"pizza",image:"https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80"},
+  {nom:"Crispy Chicken Swipps",description:"Poulet pané ultra croustillant, salade fraîche, mayonnaise fumée.",prix:4000,categorie:"burger",image:"https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80"},
+  {nom:"Cocktail Tropical Exotic",description:"Jus de fruits frais pressés : Ananas, Fruit de la passion, Mangue et Menthe.",prix:2000,categorie:"boisson",image:"https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=600&q=80"}
+];
+let plats = [], editing = null, imgData = '';
+/* ---------- Catégories (collection « categories ») ---------- */
+const CATS_COLLECTION = "categories";
+const DEFAULT_CATS = [{id:'burger',nom:'Burgers'},{id:'pizza',nom:'Pizzas'},{id:'boisson',nom:'Boissons & Desserts'}];
+let cats = [];
+const catList = () => cats.length ? cats : DEFAULT_CATS;
+const catName = id => (catList().find(c => c.id===id) || {}).nom || id || '';
+const slug = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'cat';
+function renderCats(){
+  $('catChips').innerHTML = catList().map(c => `<span class="chip"><button data-ca="ren" data-id="${esc(c.id)}" aria-label="Renommer ${esc(c.nom)}">${esc(c.nom)}</button><button data-ca="del" data-id="${esc(c.id)}" aria-label="Supprimer ${esc(c.nom)}">✕</button></span>`).join('');
+}
+$('catAdd').onclick = async () => {
+  if(needDb()) return;
+  const nom = $('catNew').value.trim(); if(!nom) return toast('Saisissez un nom de catégorie');
+  let id = slug(nom), n = 2; while(cats.some(c => c.id===id)) id = slug(nom) + '-' + n++;
+  try{ await db.collection(CATS_COLLECTION).doc(id).set({ nom, ordre:Date.now() }); $('catNew').value=''; toast('Catégorie ajoutée'); }
+  catch(err){ console.error(err); toast('Ajout impossible : vérifiez les règles Firestore'); }
+};
+$('catNew').onkeydown = e => { if(e.key==='Enter') $('catAdd').click(); };
+$('catChips').onclick = async e => {
+  const b = e.target.closest('[data-ca]'); if(!b || needDb()) return;
+  const c = catList().find(x => x.id===b.dataset.id); if(!c) return;
+  try{
+    if(b.dataset.ca==='ren'){
+      const nom = (prompt('Nouveau nom de la catégorie', c.nom) || '').trim();
+      if(nom && nom!==c.nom){ await db.collection(CATS_COLLECTION).doc(c.id).update({ nom }); toast('Catégorie renommée'); }
+    } else {
+      if(plats.some(p => p.categorie===c.id)) return toast('Des plats utilisent cette catégorie : changez-les d\'abord');
+      if(confirm('Supprimer la catégorie « '+c.nom+' » ?')) await db.collection(CATS_COLLECTION).doc(c.id).delete();
+    }
+  }catch(err){ console.error(err); toast('Action impossible : vérifiez les règles Firestore'); }
+};
+
+/* ---------- Plats congolais (images illustrées, modifiables ensuite) ---------- */
+const svg = s => 'data:image/svg+xml;utf8,' + encodeURIComponent(s);
+const frame = (a, b, body) => svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450"><defs><radialGradient id="g" cx=".5" cy=".4" r=".85"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><rect width="600" height="450" fill="url(#g)"/><ellipse cx="300" cy="325" rx="240" ry="80" fill="#000" opacity=".3"/><ellipse cx="300" cy="305" rx="235" ry="82" fill="#f4efe6"/><ellipse cx="300" cy="300" rx="185" ry="58" fill="#fff" opacity=".75"/>${body}</svg>`);
+const IMG = {
+  sandwich: frame('#5a2f1d','#14100f', `<path d="M150 262 Q150 312 205 316 H395 Q450 312 450 262Z" fill="#d9954a"/><rect x="158" y="236" width="284" height="34" rx="17" fill="#c97a2b"/><rect x="164" y="218" width="272" height="24" rx="12" fill="#e0443a"/><path d="M148 214 q26-24 52 0 t52 0 t52 0 t52 0 t52 0 t52 0 V232 H148Z" fill="#6fbf4a"/><rect x="166" y="190" width="268" height="30" rx="15" fill="#e8a33d"/><path d="M142 200 Q142 100 300 100 Q458 100 458 200Z" fill="#e3a553"/><path d="M185 152 Q225 118 292 112" stroke="#f3c47e" stroke-width="11" fill="none" stroke-linecap="round"/><g fill="#fff3d6"><ellipse cx="260" cy="140" rx="9" ry="5"/><ellipse cx="320" cy="128" rx="9" ry="5"/><ellipse cx="370" cy="150" rx="9" ry="5"/><ellipse cx="300" cy="165" rx="9" ry="5"/><ellipse cx="225" cy="168" rx="9" ry="5"/><ellipse cx="400" cy="178" rx="9" ry="5"/></g>`),
+  riz: frame('#4a2a14','#120e0c', `<path d="M140 296 Q140 175 280 170 Q420 175 440 296 Q290 330 140 296Z" fill="#fffaf0"/><g stroke="#e3d8bd" stroke-width="5" stroke-linecap="round"><path d="M190 250l14-5M230 215l14 5M270 245l14-6M215 280l14-4M320 215l14 4M165 280l14-3M300 195l14 3"/></g><ellipse cx="370" cy="238" rx="86" ry="44" fill="#6e3218"/><g fill="#9a4f26"><rect x="318" y="214" width="38" height="28" rx="9"/><rect x="368" y="226" width="42" height="30" rx="10"/><rect x="340" y="246" width="34" height="24" rx="8"/><rect x="396" y="212" width="30" height="22" rx="8"/></g><g fill="#3f9b3f"><circle cx="334" cy="224" r="5"/><circle cx="402" cy="246" r="5"/><circle cx="372" cy="214" r="4"/></g><g fill="#e8832b"><circle cx="352" cy="262" r="6"/><circle cx="420" cy="232" r="5"/></g>`),
+  spaghetti: frame('#5d2417','#130e0d', `<g fill="none" stroke="#f0c04a" stroke-width="9" stroke-linecap="round"><path d="M150 285Q210 190 290 250T440 255"/><path d="M160 270Q240 180 310 240T430 270"/><path d="M175 295Q250 215 320 262T445 280"/><path d="M200 255Q260 170 330 225T420 245"/><path d="M165 280Q230 225 300 285T435 262"/><path d="M215 235Q280 165 345 215T410 235"/></g><ellipse cx="300" cy="205" rx="100" ry="50" fill="#b53a1f"/><g fill="#6b2a14"><rect x="238" y="188" width="30" height="22" rx="8"/><rect x="290" y="176" width="34" height="24" rx="9"/><rect x="334" y="196" width="30" height="22" rx="8"/><rect x="268" y="212" width="28" height="20" rx="8"/></g><path d="M285 160q26-32 58-6q-26 32-58 6z" fill="#4fa84b"/><path d="M290 160q22-14 48-6" stroke="#2f7a32" stroke-width="3" fill="none"/>`),
+  poulet: svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450"><defs><radialGradient id="g" cx=".5" cy=".4" r=".85"><stop offset="0" stop-color="#6b1d1d"/><stop offset="1" stop-color="#140d0d"/></radialGradient><g id="p"><path d="M-80 10Q-100-50-40-70Q35-85 55-25Q65 40-15 50Q-70 55-80 10Z" fill="#d17a1f"/><g fill="#f0b24d"><circle cx="-40" cy="-35" r="7"/><circle cx="10" cy="-50" r="6"/><circle cx="30" cy="-10" r="7"/><circle cx="-50" cy="5" r="6"/><circle cx="-10" cy="20" r="7"/></g><g fill="#8f4a12"><circle cx="-20" cy="-15" r="5"/><circle cx="25" cy="-35" r="4"/><circle cx="-60" cy="-20" r="4"/><circle cx="10" cy="30" r="4"/></g></g></defs><rect width="600" height="450" fill="url(#g)"/><ellipse cx="300" cy="325" rx="240" ry="80" fill="#000" opacity=".3"/><ellipse cx="300" cy="305" rx="235" ry="82" fill="#f4efe6"/><ellipse cx="300" cy="300" rx="185" ry="58" fill="#fff" opacity=".75"/><use href="#p" transform="translate(210 260) rotate(-12)"/><use href="#p" transform="translate(375 255) rotate(14) scale(.95)"/><use href="#p" transform="translate(295 195) rotate(-4) scale(1.08)"/></svg>`),
+  banane: svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450"><defs><radialGradient id="g" cx=".5" cy=".4" r=".85"><stop offset="0" stop-color="#5b4310"/><stop offset="1" stop-color="#14110b"/></radialGradient><g id="s"><ellipse rx="54" ry="30" fill="#b9741a"/><ellipse rx="46" ry="23" fill="#f2c13e"/><path d="M-30-5Q0-15 30-5" stroke="#dca12a" stroke-width="3" fill="none"/></g></defs><rect width="600" height="450" fill="url(#g)"/><ellipse cx="300" cy="325" rx="240" ry="80" fill="#000" opacity=".3"/><ellipse cx="300" cy="305" rx="235" ry="82" fill="#f4efe6"/><ellipse cx="300" cy="300" rx="185" ry="58" fill="#fff" opacity=".75"/><use href="#s" transform="translate(200 290) rotate(-10)"/><use href="#s" transform="translate(300 300) rotate(6)"/><use href="#s" transform="translate(400 288) rotate(-4)"/><use href="#s" transform="translate(250 235) rotate(8)"/><use href="#s" transform="translate(350 240) rotate(-8)"/><use href="#s" transform="translate(300 185) rotate(4)"/></svg>`)
+};
+const CG_CATS = [{id:'sandwichs',nom:'Sandwichs'},{id:'plats-congolais',nom:'Plats congolais'},{id:'poulet',nom:'Poulet'},{id:'accompagnements',nom:'Accompagnements'}];
+const CG = [
+  {id:'cg-sandwich-poulet',nom:'Sandwich au poulet',description:'Pain croustillant, poulet grillé mariné, salade, tomate et sauce maison.',prix:2500,categorie:'sandwichs',image:IMG.sandwich},
+  {id:'cg-riz-viande',nom:'Riz à la viande',description:'Riz parfumé servi avec de la viande de bœuf mijotée en sauce tomate et oignons.',prix:3500,categorie:'plats-congolais',image:IMG.riz},
+  {id:'cg-spaghettis-viande',nom:'Spaghettis à la viande',description:'Spaghettis bien cuits nappés d\'une sauce à la viande hachée.',prix:3500,categorie:'plats-congolais',image:IMG.spaghetti},
+  {id:'cg-poulet-pane',nom:'Poulet pané façon KFC',description:'Morceaux de poulet marinés, panés et frits : croustillants dehors, tendres dedans.',prix:4500,categorie:'poulet',image:IMG.poulet},
+  {id:'cg-banane-frite',nom:'Banane frite',description:'Rondelles de banane plantain dorées, croustillantes et légèrement sucrées.',prix:1500,categorie:'accompagnements',image:IMG.banane}
+];
+$('seedCg').onclick = async () => {
+  if(needDb()) return;
+  const todo = CG.filter(d => !plats.some(p => p.id===d.id));
+  if(!todo.length) return toast('Les plats congolais sont déjà dans le menu');
+  if(!confirm('Ajouter '+todo.length+' plats congolais avec images illustrées ? Vous pourrez changer images et prix ensuite.')) return;
+  const batch = db.batch(), t = Date.now();
+  CG_CATS.forEach((c,i) => batch.set(db.collection(CATS_COLLECTION).doc(c.id), { nom:c.nom, ordre:t+i }, { merge:true }));
+  todo.forEach((d,i) => { const { id, ...data } = d; batch.set(db.collection(PLATS_COLLECTION).doc(id), { ...data, actif:true, ordre:t+10+i }); });
+  try{ await batch.commit(); toast('Plats congolais ajoutés'); }catch(err){ console.error(err); toast('Import impossible : vérifiez les règles Firestore'); }
+};
+
+
+function showView(v){
+  curView = v; $('viewOrders').hidden = v!=='orders'; $('viewMenu').hidden = v!=='menu'; $('viewStats').hidden = v!=='stats';
+  if(v==='stats') renderStats();
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.v===v));
+  window.scrollTo(0,0);
+}
+document.querySelector('.nav').onclick = e => { const b=e.target.closest('button'); if(b) showView(b.dataset.v); };
+
+function renderMenu(){
+  renderCats();
+  const n = orders.filter(o=>o.statut==='nouvelle').length;
+  $('navBadge').hidden = !n; $('navBadge').textContent = n;
+  if(!plats.length){
+    $('menuList').innerHTML = `<div class="empty"><b>Aucun plat enregistré</b>Le site affiche son menu d'origine tant que cette liste est vide.${db ? '<br><br><button class="btn" id="seedBtn" style="flex:none">Importer les 4 plats d\'origine</button>' : ''}</div>`;
+    return;
+  }
+  $('menuList').innerHTML = plats.map(p => `<article class="dish ${p.actif===false?'off':''}">
+    <img src="${esc(p.image)}" alt="">
+    <div class="inf"><b>${esc(p.nom)}</b><span>${esc(catName(p.categorie))}${p.actif===false?' · masqué sur le site':''}</span><strong>${fmt(p.prix)}</strong></div>
+    <div class="side">
+      <button data-a="edit" data-id="${p.id}" aria-label="Modifier ${esc(p.nom)}">✎</button>
+      <button data-a="toggle" data-id="${p.id}" class="${p.actif===false?'':'on'}" aria-label="Afficher ou masquer">${p.actif===false?'○':'●'}</button>
+      <button data-a="del" data-id="${p.id}" class="del" aria-label="Supprimer ${esc(p.nom)}">🗑</button>
+    </div></article>`).join('');
+}
+function needDb(){ if(!db){ toast("Renseignez d'abord la configuration Firebase"); return true; } }
+function openSheet(p){
+  if(needDb()) return;
+  editing = p ? p.id : null; imgData = p ? p.image : '';
+  $('sheetTitle').textContent = p ? 'Modifier le plat' : 'Nouveau plat';
+  $('pNom').value = p?.nom||''; $('pDesc').value = p?.description||''; $('pPrix').value = p?.prix||'';
+  const opts = catList().slice(); if(p && !opts.some(c => c.id===p.categorie)) opts.push({ id:p.categorie, nom:p.categorie });
+  $('pCat').innerHTML = opts.map(c => `<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join('');
+  $('pCat').value = p?.categorie || opts[0].id; $('pActif').checked = p ? p.actif!==false : true;
+  showPrev(); document.querySelectorAll('.sheet .invalid').forEach(x=>x.classList.remove('invalid'));
+  $('sheetBg').hidden = false;
+}
+function showPrev(){ $('pPrev').hidden = !imgData; if(imgData) $('pPrev').src = imgData; $('pHint').hidden = !!imgData; }
+function closeSheet(){ $('sheetBg').hidden = true; }
+$('addDish').onclick = () => openSheet(null);
+$('pCancel').onclick = closeSheet;
+$('sheetBg').onclick = e => { if(e.target===$('sheetBg')) closeSheet(); };
+
+/* Réduit l'image (700 px, JPEG) pour qu'elle reste légère dans Firestore */
+$('pFile').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => { const im = new Image(); im.onload = () => {
+    const k = Math.min(1, 700/Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width*k); c.height = Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    imgData = c.toDataURL('image/jpeg',.78); showPrev(); $('pFile').value='';
+  }; im.src = r.result; };
+  r.readAsDataURL(f);
+};
+
+$('pSave').onclick = async () => {
+  const nom = $('pNom').value.trim(), prix = parseInt($('pPrix').value,10);
+  $('pNom').classList.toggle('invalid', !nom); $('pPrix').classList.toggle('invalid', !(prix>=0));
+  if(!nom || !(prix>=0)) return toast('Renseignez le nom et le prix');
+  if(!imgData) return toast('Ajoutez une image');
+  const data = { nom, description:$('pDesc').value.trim(), prix, categorie:$('pCat').value, image:imgData, actif:$('pActif').checked };
+  $('pSave').disabled = true;
+  try{
+    const col = db.collection(PLATS_COLLECTION);
+    if(editing) await col.doc(editing).update(data); else await col.add({ ...data, ordre:Date.now() });
+    closeSheet(); toast('Plat enregistré : le site est à jour');
+  }catch(err){ console.error(err); toast('Enregistrement impossible : vérifiez les règles Firestore'); }
+  $('pSave').disabled = false;
+};
+
+$('menuList').onclick = async e => {
+  if(e.target.id==='seedBtn'){
+    const batch = db.batch(), t = Date.now();
+    SEED.forEach((d,i) => batch.set(db.collection(PLATS_COLLECTION).doc(), { ...d, actif:true, ordre:t+i }));
+    try{ await batch.commit(); toast('Menu importé'); }catch(err){ console.error(err); toast('Import impossible : vérifiez les règles Firestore'); }
+    return;
+  }
+  const b = e.target.closest('[data-a]'); if(!b) return;
+  const p = plats.find(x => x.id===b.dataset.id); if(!p) return;
+  try{
+    if(b.dataset.a==='edit') openSheet(p);
+    else if(b.dataset.a==='toggle') await db.collection(PLATS_COLLECTION).doc(p.id).update({ actif: p.actif===false });
+    else if(b.dataset.a==='del' && confirm('Supprimer « '+p.nom+' » du menu ?')) await db.collection(PLATS_COLLECTION).doc(p.id).delete();
+  }catch(err){ console.error(err); toast('Action impossible : vérifiez les règles Firestore'); }
+};
+
+/* ---------- Paramètres : message et horaires de commande (document « reglages/commandes ») ---------- */
+const REGL_COLLECTION = "reglages", REGL_DOC = "commandes";
+const REGL_DEF = {
+  afficherMessage:true,
+  messageTitre:'Commandes avant 13h',
+  messageTexte:"Les commandes doivent être passées avant 13h00.\n\nPour être livré à l'heure souhaitée, nous vous conseillons de commander 3 heures à l'avance.",
+  commandesOuvertes:true, fermetureAuto:true, heureLimite:'13:00',
+  messageFerme:"Les commandes ne sont plus disponibles pour le moment. Merci de revenir plus tard."
+};
+let regl = { ...REGL_DEF };
+function nowBzv(){
+  const p = new Intl.DateTimeFormat('fr-FR',{ timeZone:'Africa/Brazzaville', hour:'2-digit', minute:'2-digit', hour12:false }).formatToParts(new Date());
+  const g = t => parseInt(p.find(x => x.type===t).value, 10);
+  return (g('hour')%24)*60 + g('minute');
+}
+function limitMin(h){ const a = String(h||'13:00').split(':').map(Number); return (a[0]||0)*60 + (a[1]||0); }
+function ordersClosed(){ return regl.commandesOuvertes===false || (regl.fermetureAuto!==false && nowBzv() >= limitMin(regl.heureLimite)); }
+function renderRState(){
+  const c = ordersClosed(), el = $('rState');
+  el.className = 'rstate ' + (c ? 'closed' : 'open');
+  el.textContent = c ? 'Actuellement : commandes fermées sur le site' : 'Actuellement : commandes ouvertes sur le site';
+}
+function fillRegl(){
+  $('rAfficher').checked = regl.afficherMessage!==false;
+  $('rTitre').value = regl.messageTitre ?? ''; $('rTexte').value = regl.messageTexte ?? '';
+  $('rOuvert').checked = regl.commandesOuvertes!==false; $('rAuto').checked = regl.fermetureAuto!==false;
+  $('rHeure').value = regl.heureLimite || '13:00'; $('rFerme').value = regl.messageFerme ?? '';
+  renderRState();
+}
+$('rSave').onclick = async () => {
+  if(needDb()) return;
+  const data = {
+    afficherMessage:$('rAfficher').checked, messageTitre:$('rTitre').value.trim(), messageTexte:$('rTexte').value.trim(),
+    commandesOuvertes:$('rOuvert').checked, fermetureAuto:$('rAuto').checked, heureLimite:$('rHeure').value || '13:00',
+    messageFerme:$('rFerme').value.trim() || REGL_DEF.messageFerme
+  };
+  $('rSave').disabled = true;
+  try{ await db.collection(REGL_COLLECTION).doc(REGL_DOC).set(data, { merge:true }); toast('Message enregistré : le site est à jour'); }
+  catch(err){ console.error(err); toast('Enregistrement impossible : vérifiez les règles Firestore'); }
+  $('rSave').disabled = false;
+};
+setInterval(renderRState, 30000);
+
+/* ---------- Connexion temps réel ---------- */
+function start(){
+  if(firebaseConfig.apiKey==="VOTRE_API_KEY" || typeof firebase==='undefined'){
+    setLive(false,'Hors ligne');
+    $('notice').innerHTML = '<div class="notice">Renseignez la configuration Firebase au début du script (la même que celle du site) pour recevoir les commandes.</div>';
+    render(); renderMenu(); fillRegl(); return;
+  }
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  db.settings({ experimentalAutoDetectLongPolling:true, merge:true });
+  let unsubs = [];
+  const listen = () => {
+  unsubs.push(db.collection(ORDERS_COLLECTION).orderBy('creeLeLocal','desc').limit(2000).onSnapshot(snap => {
+    orders = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    if(!first){
+      const added = snap.docChanges().filter(c => c.type==='added' && !c.doc.metadata.hasPendingWrites);
+      if(added.length){
+        added.forEach(c => fresh.add(c.doc.id)); filter='nouvelle'; beep();
+        toast(added.length>1 ? added.length+' nouvelles commandes' : 'Nouvelle commande ' + (added[0].doc.data().numero||''));
+        if(navigator.vibrate) navigator.vibrate([200,100,200]);
+        setTimeout(()=>fresh.clear(), 3000);
+      }
+    }
+    first = false; setLive(true,'En direct'); render(); renderMenu();
+  }, err => { console.error(err); setLive(false,'Erreur'); toast('Lecture refusée : vérifiez les règles Firestore'); }));
+  unsubs.push(db.collection(PLATS_COLLECTION).orderBy('ordre').onSnapshot(snap => {
+    plats = snap.docs.map(d => ({ id:d.id, ...d.data() })); renderMenu();
+  }, err => { console.error(err); toast('Lecture du menu refusée : vérifiez les règles Firestore'); }));
+  unsubs.push(db.collection(CATS_COLLECTION).orderBy('ordre').onSnapshot(snap => {
+    cats = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    let done = false; try{ done = localStorage.getItem('swipps_cats_seeded'); }catch(e){}
+    if(snap.empty && !done){
+      const batch = db.batch(), t = Date.now();
+      DEFAULT_CATS.forEach((c,i) => batch.set(db.collection(CATS_COLLECTION).doc(c.id), { nom:c.nom, ordre:t+i }));
+      batch.commit().then(() => { try{ localStorage.setItem('swipps_cats_seeded','1'); }catch(e){} }).catch(console.error);
+    }
+    renderMenu();
+  }, err => console.error('Catégories :', err)));
+  unsubs.push(db.collection(REGL_COLLECTION).doc(REGL_DOC).onSnapshot(doc => {
+    regl = { ...REGL_DEF, ...(doc.exists ? doc.data() : {}) };
+    if(!$('regBox').contains(document.activeElement)) fillRegl(); else renderRState();
+  }, err => console.error('Réglages :', err)));
+  };
+
+  listen(); /* démarre l'écoute en temps réel */
+  window.addEventListener('online', ()=>setLive(true,'En direct'));
+  window.addEventListener('offline', ()=>setLive(false,'Hors ligne'));
+  setInterval(render, 60000); /* rafraîchit les « il y a x min » */
+}
+start();
+</script>
+</body>
+</html>
