@@ -377,6 +377,13 @@ const STATUS = {
 };
 const $ = id => document.getElementById(id);
 const fmt = n => (n||0).toLocaleString('fr-FR') + ' F';
+const fmtTel = v => {
+  const raw = String(v ?? '').trim(), d = raw.replace(/\D/g,'');
+  const f = n => n.replace(/^(\d{2})(\d{3})(\d{2})(\d{2})$/,'$1 $2 $3 $4');
+  if(d.length===9) return f(d);
+  if(d.length===12 && d.startsWith('242')) return '+242 ' + f(d.slice(3));
+  return raw;
+};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let orders = [], filter = 'nouvelle', first = true, soundOn = false, audio = null, fresh = new Set(), db = null;
@@ -435,7 +442,7 @@ function card(o){
   const cancel = (o.statut==='nouvelle'||o.statut==='en_preparation') ? `<button class="btn ghost cancel" data-id="${o.id}" data-to="annulee" aria-label="Annuler la commande" title="Annuler">✕</button>` : ((o.statut==='livree'||o.statut==='annulee') ? `<button class="btn ghost cancel" data-del="${o.id}" aria-label="Supprimer la commande" title="Supprimer">🗑</button>` : '');
   return `<article class="order ${fresh.has(o.id)?'fresh':''}" style="--c:${st.color}">
     <div class="top"><div><div class="num">${esc(o.numero||o.id.slice(0,6))}</div><div class="when">${ago(o.creeLeLocal)}</div></div><span class="badge">${st.one}</span></div>
-    <div class="cust"><b>${esc(c.nom)}</b><span>${esc(c.adresse)}</span><span>${esc(c.telephone)}</span></div>
+    <div class="cust"><b>${esc(c.nom)}</b><span>${esc(c.adresse)}</span><span>${esc(fmtTel(c.telephone))}</span></div>
     <ul class="items">${items}</ul>
     <div class="total"><span>Total</span><b>${fmt(o.total)}</b></div>
     <div class="acts">${next}${cancel}<a class="btn ghost" href="tel:${tel}" aria-label="Appeler le client">${PHONE}</a></div>
@@ -802,7 +809,7 @@ function renderClients(){
     const det = r.all.length ? r.all.map(o => `<div class="co"><span>${esc(o.numero||o.id.slice(0,6))}</span><span>${esc((STATUS[o.statut]||{}).one||o.statut)}</span><b>${fmt(o.total)}</b></div>`).join('') : `<span style="color:var(--sub)">Aucune commande pour l'instant.</span>`;
     return `<details class="cl"><summary>
       <div class="av">${esc(String(c.nom||'?').trim().charAt(0)||'?')}</div>
-      <div class="ci"><b>${esc(c.nom||'Sans nom')}</b><span>${esc(c.telephone||'')}${c.adresse?' · '+esc(c.adresse):''}</span></div>
+      <div class="ci"><b>${esc(c.nom||'Sans nom')}</b><span>${esc(fmtTel(c.telephone))}${c.adresse?' · '+esc(c.adresse):''}</span></div>
       <div class="cn"><b>${r.nb} commande${r.nb>1?'s':''}</b><small>${fmt(r.total)}</small></div>
     </summary><div class="cd">${det}<a class="btn ghost" style="width:100%" href="tel:${tel}" aria-label="Appeler ${esc(c.nom||'le client')}">${PHONE}</a></div></details>`;
   }).join('');
