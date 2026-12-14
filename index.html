@@ -232,6 +232,24 @@ header,main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(1
   .row2{grid-template-columns:1fr}
   .logo small{display:none}
 }
+
+/* ===== Onglet Clients ===== */
+.cl-search{width:100%;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:16px;margin-bottom:12px}
+.cl{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:10px;overflow:hidden}
+.cl summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.cl summary::-webkit-details-marker{display:none}
+.cl .av{width:40px;height:40px;border-radius:50%;background:var(--primary);display:grid;place-items:center;font-weight:800;flex:none;text-transform:uppercase}
+.cl .ci{flex:1;min-width:0}
+.cl .ci b{display:block;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl .ci span{display:block;font-size:.75rem;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl .cn{text-align:right;flex:none}
+.cl .cn b{display:block;font-family:'Space Grotesk',sans-serif;color:var(--secondary);font-size:.95rem;white-space:nowrap}
+.cl .cn small{font-size:.7rem;color:var(--sub);white-space:nowrap}
+.cl .cd{border-top:1px dashed var(--line);padding:10px 14px 14px;display:grid;gap:8px;font-size:.85rem}
+.cl .co{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center}
+.cl .co span:nth-child(2){color:var(--sub);font-size:.75rem}
+.cl .co b{font-family:'Space Grotesk',sans-serif;color:var(--secondary)}
+.cl .cd .btn{min-height:40px;text-decoration:none;display:grid;place-items:center;flex:none}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -276,6 +294,13 @@ header,main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(1
   <div class="cc"><h3 id="tblTitle">Détail</h3><div id="tbl"></div></div>
  </div>
 
+ <div id="viewClients" hidden>
+  <div class="mhead"><div><h2>Clients</h2><p>Comptes créés sur le site, avec leurs commandes (hors annulées).</p></div></div>
+  <div class="kpis" id="clKpis"></div>
+  <input class="cl-search" id="clSearch" type="search" placeholder="Rechercher un client (nom ou téléphone)" autocomplete="off">
+  <div id="clList"></div>
+ </div>
+
  <div id="viewMenu" hidden>
   <div class="mhead">
     <div><h2>Menu du site</h2><p>Les plats, images et prix affichés sur le site viennent d'ici.</p></div>
@@ -306,6 +331,7 @@ header,main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(1
 <nav class="nav" aria-label="Navigation">
   <button class="active" data-v="orders"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>Commandes<i id="navBadge" hidden>0</i></button>
   <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zM16.2 12H19v7h-2.8v-7z"/></svg>Ventes</button>
+  <button data-v="clients"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Clients</button>
   <button data-v="menu"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.3.4.5.4h4c.3 0 .5-.2.5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Paramètres</button>
 </nav>
 
@@ -398,6 +424,7 @@ function render(){
     `<div class="empty"><b>Aucune commande ${STATUS[filter].label.toLowerCase()}</b>Les nouvelles commandes du site apparaissent ici automatiquement.</div>`;
   renderPurge(list);
   if(curView==='stats') renderStats();
+  if(curView==='clients') renderClients();
 }
 const PHONE = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z"/></svg>';
 function card(o){
@@ -614,8 +641,9 @@ $('seedCg').onclick = async () => {
 
 
 function showView(v){
-  curView = v; $('viewOrders').hidden = v!=='orders'; $('viewMenu').hidden = v!=='menu'; $('viewStats').hidden = v!=='stats';
+  curView = v; $('viewOrders').hidden = v!=='orders'; $('viewMenu').hidden = v!=='menu'; $('viewStats').hidden = v!=='stats'; $('viewClients').hidden = v!=='clients';
   if(v==='stats') renderStats();
+  if(v==='clients') renderClients();
   document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.v===v));
   window.scrollTo(0,0);
 }
@@ -743,6 +771,44 @@ $('rSave').onclick = async () => {
 };
 setInterval(renderRState, 30000);
 
+/* ---------- Clients : comptes créés sur le site (collection « clients ») + leurs commandes ---------- */
+const CLIENTS_COLLECTION = "clients";
+let clients = [], clQ = '';
+function renderClients(){
+  const byClient = {}; let sansCompte = 0;
+  orders.forEach(o => {
+    if(!o.clientId){ if(o.statut!=='annulee') sansCompte++; return; }
+    (byClient[o.clientId] = byClient[o.clientId] || []).push(o);
+  });
+  const rows = clients.map(c => {
+    const all = byClient[c.id] || [], valid = all.filter(o => o.statut!=='annulee');
+    return { c, all, nb:valid.length, total:valid.reduce((s,o) => s+(o.total||0), 0) };
+  });
+  const totNb = rows.reduce((s,r) => s+r.nb, 0), totCA = rows.reduce((s,r) => s+r.total, 0);
+  $('clKpis').innerHTML = `
+    <div class="kpi"><span>Clients inscrits</span><b>${clients.length}</b><small>comptes créés</small></div>
+    <div class="kpi"><span>Commandes des clients</span><b>${totNb}</b><small>hors annulées</small></div>
+    <div class="kpi"><span>Montant total</span><b>${fmt(totCA)}</b><small>commandes des clients</small></div>
+    <div class="kpi"><span>Sans compte</span><b>${sansCompte}</b><small>anciennes commandes</small></div>`;
+  const q = clQ.trim().toLowerCase();
+  const list = rows.filter(r => !q || String(r.c.nom||'').toLowerCase().includes(q) || String(r.c.telephone||'').replace(/\s/g,'').includes(q.replace(/\s/g,'')))
+    .sort((a,b) => b.nb-a.nb || String(a.c.nom||'').localeCompare(String(b.c.nom||''),'fr'));
+  if(!clients.length){
+    $('clList').innerHTML = `<div class="empty"><b>Aucun client inscrit</b>Les comptes créés sur le site apparaissent ici automatiquement.</div>`; return;
+  }
+  if(!list.length){ $('clList').innerHTML = `<div class="empty"><b>Aucun résultat</b>Essayez un autre nom ou numéro.</div>`; return; }
+  $('clList').innerHTML = list.map(r => {
+    const c = r.c, tel = esc(String(c.telephone||'').replace(/[^\d+]/g,''));
+    const det = r.all.length ? r.all.map(o => `<div class="co"><span>${esc(o.numero||o.id.slice(0,6))}</span><span>${esc((STATUS[o.statut]||{}).one||o.statut)}</span><b>${fmt(o.total)}</b></div>`).join('') : `<span style="color:var(--sub)">Aucune commande pour l'instant.</span>`;
+    return `<details class="cl"><summary>
+      <div class="av">${esc(String(c.nom||'?').trim().charAt(0)||'?')}</div>
+      <div class="ci"><b>${esc(c.nom||'Sans nom')}</b><span>${esc(c.telephone||'')}${c.adresse?' · '+esc(c.adresse):''}</span></div>
+      <div class="cn"><b>${r.nb} commande${r.nb>1?'s':''}</b><small>${fmt(r.total)}</small></div>
+    </summary><div class="cd">${det}<a class="btn ghost" style="width:100%" href="tel:${tel}" aria-label="Appeler ${esc(c.nom||'le client')}">${PHONE}</a></div></details>`;
+  }).join('');
+}
+$('clSearch').oninput = e => { clQ = e.target.value; renderClients(); };
+
 /* ---------- Connexion temps réel ---------- */
 function start(){
   if(firebaseConfig.apiKey==="VOTRE_API_KEY" || typeof firebase==='undefined'){
@@ -781,6 +847,9 @@ function start(){
     }
     renderMenu();
   }, err => console.error('Catégories :', err)));
+  unsubs.push(db.collection(CLIENTS_COLLECTION).onSnapshot(snap => {
+    clients = snap.docs.map(d => ({ id:d.id, ...d.data() })); renderClients();
+  }, err => { console.error('Clients :', err); toast('Lecture des clients refusée : vérifiez les règles Firestore'); }));
   unsubs.push(db.collection(REGL_COLLECTION).doc(REGL_DOC).onSnapshot(doc => {
     regl = { ...REGL_DEF, ...(doc.exists ? doc.data() : {}) };
     if(!$('regBox').contains(document.activeElement)) fillRegl(); else renderRState();
